@@ -402,3 +402,27 @@
     }
 
 }
+
+.course-enrollment-action {
+    margin-top: 25px;
+}
+
+.enroll-now-btn {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 13px 30px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.enroll-now-btn:hover {
+    background: #1d4ed8;
+}
+
+.enroll-now-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

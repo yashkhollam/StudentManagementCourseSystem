@@ -81,19 +81,15 @@
     height: 100%;
     object-fit: cover;
 }
-
 .course_category {
-    position: absolute;
-    top: 12px;
-    left: 12px;
-    background-color: #7839ed;
-    color: white;
+    display: inline-block;
+    background-color: #eee5ff;
+    color: #7839ed;
     padding: 6px 12px;
     border-radius: 20px;
     font-size: 11px;
+    margin-bottom: 12px;
 }
-
-
 /* Content */
 
 .all_course_content {

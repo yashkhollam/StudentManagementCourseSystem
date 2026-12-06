@@ -1,43 +1,69 @@
-import React, { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
 
-import coursesData from '../components/data/courseData.jsx';
+import React, { useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+
+import {
+    getCourseById,
+    enrollCourse,
+    getMyCourses
+} from '../redux/features/courses/courseSlice.jsx';
+
 import '../css/courseDetails.css';
 
 import {
-    FaStar,
     FaClock,
-    FaUsers,
     FaGraduationCap,
-    FaCheckCircle,
-    FaPlay,
-    FaArrowLeft,
-    FaChevronDown,
-    FaChevronUp,
-    FaBookOpen
+    FaArrowLeft
 } from 'react-icons/fa';
-
-
-
 
 const CourseDetails = () => {
 
     const { id } = useParams();
     const navigate = useNavigate();
+    const dispatch = useDispatch();
 
-    const [showModal, setShowModal] = useState(false);
-    const [openModule, setOpenModule] = useState(0);
+    const {
+        selectedCourse,
+        loading,
+        error,
+        myCourses,
+        myCoursesLoading,
+        enrollmentLoading,
+        enrollmentError
+    } = useSelector((state) => state.courses);
 
-    // Find particular course
-    const course = coursesData.find(
-        (item) => item.id === Number(id)
+    const { isAuthenticated } = useSelector(
+        (state) => state.auth
     );
 
-    // Course not found
-    if (!course) {
+    // Fetch enrolled courses
+    useEffect(() => {
+        if (isAuthenticated) {
+            dispatch(getMyCourses());
+        }
+    }, [dispatch, isAuthenticated]);
+
+    // Fetch course details
+    useEffect(() => {
+        dispatch(getCourseById(id));
+    }, [dispatch, id]);
+
+    // Loading condition
+    if (loading || (isAuthenticated && myCoursesLoading)) {
+        return (
+            <h3 className="text-center mt-5">
+                Loading course...
+            </h3>
+        );
+    }
+
+    // Error condition
+    if (error) {
         return (
             <div className="course-not-found">
-                <h2>Course Not Found!</h2>
+                <h2>{error}</h2>
+
                 <button onClick={() => navigate('/allcourses')}>
                     Browse Courses
                 </button>
@@ -45,9 +71,40 @@ const CourseDetails = () => {
         );
     }
 
-    // Toggle curriculum modules
-    const toggleModule = (index) => {
-        setOpenModule(openModule === index ? -1 : index);
+    if (!selectedCourse) {
+        return (
+            <h3 className="text-center mt-5">
+                Loading course...
+            </h3>
+        );
+    }
+
+    const course = selectedCourse;
+
+    // Check existing enrollment
+    const isAlreadyEnrolled = myCourses.some(
+        (enrollment) =>
+            String(enrollment.courseId) === String(id)
+    );
+
+    // Enroll student
+    const handleEnroll = async () => {
+
+        if (!isAuthenticated) {
+            navigate('/login');
+            return;
+        }
+
+        try {
+            await dispatch(enrollCourse(id)).unwrap();
+
+            await dispatch(getMyCourses()).unwrap();
+
+            navigate('/my-courses');
+
+        } catch (error) {
+            console.error('Enrollment failed:', error);
+        }
     };
 
     return (
@@ -56,8 +113,6 @@ const CourseDetails = () => {
 
             <div className="container">
 
-                {/* Back Button */}
-
                 <button
                     className="course-back-btn"
                     onClick={() => navigate('/allcourses')}
@@ -65,14 +120,11 @@ const CourseDetails = () => {
                     <FaArrowLeft /> Back to Courses
                 </button>
 
-
-                {/* COURSE HEADER */}
-
                 <div className="course-details-header">
 
                     <div className="row align-items-center g-4">
 
-                        <div className="col-12 col-lg-7">
+                        <div className="col-12">
 
                             <span className="course-details-category">
                                 {course.category}
@@ -82,26 +134,10 @@ const CourseDetails = () => {
 
                             <p>{course.description}</p>
 
-                            <div className="course-details-rating">
-
-                                <span>
-                                    <FaStar /> {course.rating}
-                                </span>
-
-                                <span>
-                                    ({course.reviews} Reviews)
-                                </span>
-
-                                <span>
-                                    {course.totalStudents} Students
-                                </span>
-
-                            </div>
-
                             <div className="course-details-meta">
 
                                 <span>
-                                    <FaClock /> {course.duration}
+                                    <FaClock /> {course.duration} Hours
                                 </span>
 
                                 <span>
@@ -114,217 +150,66 @@ const CourseDetails = () => {
                                 Created by <strong>{course.instructor}</strong>
                             </p>
 
-                        </div>
+                            {/* Enrollment Action */}
 
+                            <div className="course-enrollment-action">
 
-                        {/* COURSE PREVIEW CARD */}
-
-                        <div className="col-12 col-lg-5">
-
-                            <div className="course-preview-card">
-
-                                <div className="course-preview-image">
-
-                                    <img
-                                        src={course.image}
-                                        alt={course.title}
-                                    />
-
-                                    <div className="preview-overlay">
-                                        <FaPlay />
-                                    </div>
-
-                                </div>
-
-                                <div className="course-preview-content">
-
-                                    <div className="course-price-details">
-
-                                        <h2>₹{course.price}</h2>
-
-                                        <del>₹{course.originalPrice}</del>
-
-                                    </div>
+                                {!isAuthenticated ? (
 
                                     <button
                                         className="enroll-now-btn"
-                                        onClick={() => setShowModal(true)}
+                                        onClick={handleEnroll}
                                     >
                                         Enroll Now
                                     </button>
 
-                                    <p className="course-access-text">
-                                        Start your learning journey today!
-                                    </p>
+                                ) : myCoursesLoading ? (
 
-                                    <hr />
+                                    <button
+                                        className="enroll-now-btn"
+                                        disabled
+                                    >
+                                        Checking enrollment...
+                                    </button>
 
-                                    <div className="course-preview-info">
+                                ) : isAlreadyEnrolled ? (
 
-                                        <p>
-                                            <FaClock /> Duration:
-                                            <span>{course.duration}</span>
+                                    <>
+                                        <p className="text-success">
+                                            You are already enrolled in this course!
                                         </p>
 
-                                        <p>
-                                            <FaBookOpen /> Course Level:
-                                            <span>{course.level}</span>
-                                        </p>
+                                        <button
+                                            className="enroll-now-btn"
+                                            disabled
+                                        >
+                                            Already Enrolled
+                                        </button>
+                                    </>
 
-                                        <p>
-                                            <FaUsers /> Students:
-                                            <span>{course.totalStudents}</span>
-                                        </p>
+                                ) : (
 
-                                    </div>
+                                    <>
+                                        {enrollmentError && (
+                                            <p className="text-danger">
+                                                {typeof enrollmentError === 'string'
+                                                    ? enrollmentError
+                                                    : 'Unable to enroll in this course.'}
+                                            </p>
+                                        )}
 
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                {/* WHAT YOU WILL LEARN */}
-
-                <div className="course-details-content">
-
-                    <div className="course-learning-section">
-
-                        <h3>What You'll Learn</h3>
-
-                        <div className="row g-3">
-
-                            {course.whatYouWillLearn.map((item, index) => (
-
-                                <div className="col-12 col-md-6" key={index}>
-
-                                    <div className="learning-item">
-
-                                        <FaCheckCircle />
-
-                                        <span>{item}</span>
-
-                                    </div>
-
-                                </div>
-
-                            ))}
-
-                        </div>
-
-                    </div>
-
-
-                    {/* COURSE REQUIREMENTS */}
-
-                    <div className="course-requirements-section">
-
-                        <h3>Requirements</h3>
-
-                        <ul>
-
-                            {course.requirements.map((item, index) => (
-                                <li key={index}>{item}</li>
-                            ))}
-
-                        </ul>
-
-                    </div>
-
-
-                    {/* COURSE CURRICULUM */}
-
-                    <div className="course-curriculum-section">
-
-                        <h3>Course Curriculum</h3>
-
-                        <p>
-                            {course.courseContent.length} Modules
-                        </p>
-
-                        {course.courseContent.map((module, index) => (
-
-                            <div className="curriculum-module" key={module.id}>
-
-                                <div
-                                    className="curriculum-module-header"
-                                    onClick={() => toggleModule(index)}
-                                >
-
-                                    <div>
-                                        {openModule === index
-                                            ? <FaChevronUp />
-                                            : <FaChevronDown />
-                                        }
-
-                                        <strong>{module.module}</strong>
-                                    </div>
-
-                                    <span>
-                                        {module.lessons.length} Lessons
-                                    </span>
-
-                                </div>
-
-
-                                {openModule === index && (
-
-                                    <div className="curriculum-lessons">
-
-                                        {module.lessons.map((lesson, lessonIndex) => (
-
-                                            <div
-                                                className="curriculum-lesson"
-                                                key={lessonIndex}
-                                            >
-                                                <FaPlay />
-                                                <span>{lesson}</span>
-                                            </div>
-
-                                        ))}
-
-                                    </div>
+                                        <button
+                                            className="enroll-now-btn"
+                                            onClick={handleEnroll}
+                                            disabled={enrollmentLoading}
+                                        >
+                                            {enrollmentLoading
+                                                ? 'Enrolling...'
+                                                : 'Enroll Now'}
+                                        </button>
+                                    </>
 
                                 )}
-
-                            </div>
-
-                        ))}
-
-                    </div>
-
-
-                    {/* INSTRUCTOR DETAILS */}
-
-                    <div className="course-instructor-section">
-
-                        <h3>Meet Your Instructor</h3>
-
-                        <div className="instructor-card">
-
-                            <img
-                                src={course.instructorDetails.image}
-                                alt={course.instructorDetails.name}
-                            />
-
-                            <div>
-
-                                <h5>{course.instructorDetails.name}</h5>
-
-                                <p>{course.instructorDetails.role}</p>
-
-                                <span>
-                                    {course.instructorDetails.experience} Experience
-                                </span>
-
-                                <p className="instructor-bio">
-                                    {course.instructorDetails.bio}
-                                </p>
 
                             </div>
 
@@ -335,38 +220,6 @@ const CourseDetails = () => {
                 </div>
 
             </div>
-
-
-            {/* ENROLLMENT SUCCESS MODAL */}
-
-            {showModal && (
-
-                <div className="enrollment-modal-overlay">
-
-                    <div className="enrollment-modal">
-
-                        <div className="success-icon">
-                            <FaCheckCircle />
-                        </div>
-
-                        <h3>Successfully Enrolled!</h3>
-
-                        <p>
-                            You have successfully enrolled in
-                            <strong> {course.title}</strong>.
-                        </p>
-
-                        <button
-                            onClick={() => setShowModal(false)}
-                        >
-                            Continue Learning
-                        </button>
-
-                    </div>
-
-                </div>
-
-            )}
 
         </section>
 

@@ -1,0 +1,320 @@
+.my_courses_section {
+    min-height: 85vh;
+    padding: 50px 7%;
+    background: #f8f9fc;
+}
+
+/* Heading */
+
+.my_courses_heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 35px;
+}
+
+.my_courses_label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #635bff;
+}
+
+.my_courses_heading h2 {
+    font-size: 34px;
+    font-weight: 800;
+    margin-top: 8px;
+}
+
+.my_courses_heading h2 span {
+    color: #635bff;
+}
+
+.my_courses_heading p {
+    color: #777;
+    margin-top: 10px;
+}
+
+
+/* Statistics */
+
+.my_courses_stats {
+    margin-bottom: 45px;
+}
+
+.my_courses_stat_card {
+    background: white;
+    padding: 22px 28px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    width: fit-content;
+    min-width: 240px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+}
+
+.my_courses_stat_icon {
+    width: 55px;
+    height: 55px;
+    background: #eeedff;
+    color: #635bff;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+}
+
+.my_courses_stat_card h3 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 800;
+}
+
+.my_courses_stat_card p {
+    margin: 4px 0 0;
+    color: #777;
+    font-size: 14px;
+}
+
+
+/* Courses Heading */
+
+.my_courses_title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.my_courses_title h3 {
+    font-size: 22px;
+    font-weight: 750;
+}
+
+.my_courses_title p {
+    color: #888;
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+.my_courses_title > span {
+    background: #eeedff;
+    color: #635bff;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+
+/* Course Grid */
+
+.my_courses_container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 25px;
+}
+
+
+/* Course Card */
+
+.my_course_card {
+    background: white;
+    border-radius: 16px;
+    padding: 24px;
+    border: 1px solid #eeeeF4;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.035);
+    transition: 0.3s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.my_course_card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+}
+
+.my_course_card_top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.my_course_icon {
+    width: 55px;
+    height: 55px;
+    background: #eeedff;
+    color: #635bff;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+}
+
+.my_course_badge {
+    background: #e6f8ee;
+    color: #198754;
+    padding: 6px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.my_course_id {
+    font-size: 11px;
+    color: #999;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.my_course_content h4 {
+    font-size: 19px;
+    font-weight: 750;
+    margin: 10px 0 18px;
+    line-height: 1.5;
+    color: #24243a;
+}
+
+.my_course_date {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #777;
+    font-size: 13px;
+}
+
+.my_course_date svg {
+    color: #635bff;
+}
+
+
+/* Card Footer */
+
+.my_course_footer {
+    border-top: 1px solid #eee;
+    margin-top: 25px;
+    padding-top: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.my_course_footer > span {
+    color: #888;
+    font-size: 13px;
+}
+
+.my_course_footer button {
+    border: none;
+    background: #635bff;
+    color: white;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: 0.3s;
+}
+
+.my_course_footer button:hover {
+    background: #4941d8;
+}
+
+
+/* Loading */
+
+.my_courses_loading {
+    text-align: center;
+    padding: 60px 20px;
+}
+
+.my_courses_loading p {
+    margin-top: 15px;
+    color: #777;
+}
+
+
+/* Empty State */
+
+.no_my_courses {
+    text-align: center;
+    padding: 65px 20px;
+    background: white;
+    border-radius: 16px;
+    grid-column: 1 / -1;
+}
+
+.no_courses_icon {
+    width: 75px;
+    height: 75px;
+    background: #eeedff;
+    color: #635bff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    margin: 0 auto 20px;
+}
+
+.no_my_courses h4 {
+    font-weight: 750;
+}
+
+.no_my_courses p {
+    color: #888;
+    max-width: 420px;
+    margin: 12px auto 20px;
+    line-height: 1.6;
+}
+
+.no_my_courses button {
+    border: none;
+    background: #635bff;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+
+/* Responsive */
+
+@media (max-width: 576px) {
+
+    .my_courses_section {
+        padding: 30px 5%;
+    }
+
+    .my_courses_heading h2 {
+        font-size: 27px;
+    }
+
+    .my_courses_title {
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .my_courses_title h3 {
+        font-size: 19px;
+    }
+
+    .my_courses_container {
+        grid-template-columns: 1fr;
+    }
+
+    .my_course_card {
+        padding: 20px;
+    }
+
+}
