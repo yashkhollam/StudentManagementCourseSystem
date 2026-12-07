@@ -53,13 +53,21 @@ public ResponseEntity<userLoginRespDTO> userLogin(@Valid
 
     userLoginRespDTO result = authService.userLoginService(loginReqDTO);
 
-    ResponseCookie cookie = ResponseCookie.from("token", result.getToken())
-            .httpOnly(true)
-            .secure(true)
-            .path("/")
-            .maxAge(60 * 60)
-            .sameSite("None")
-            .build();
+//     ResponseCookie cookie = ResponseCookie.from("token", result.getToken())
+//             .httpOnly(true)
+//             .secure(true)
+//             .path("/")
+//             .maxAge(60 * 60)
+//             .sameSite("None")
+//             .build();
+
+ResponseCookie cookie = ResponseCookie.from("token", "")
+        .httpOnly(true)
+        .secure(true)
+        .sameSite("None")
+        .path("/")
+        .maxAge(0)
+        .build();
 
     return ResponseEntity.ok()
             .header(HttpHeaders.SET_COOKIE, cookie.toString())
@@ -81,13 +89,22 @@ public ResponseEntity<userProfileRespDTO> getCurrentUser(
 @PostMapping("/logout")
 public ResponseEntity<?> userLogout() {
 
-    ResponseCookie cookie = ResponseCookie.from("token", "")
-            .httpOnly(true)
-            .secure(false)
-            .path("/")
-            .maxAge(0)
-            .sameSite("Lax")
-            .build();
+//     ResponseCookie cookie = ResponseCookie.from("token", "")
+//             .httpOnly(true)
+//             .secure(false)
+//             .path("/")
+//             .maxAge(0)
+//             .sameSite("Lax")
+//             .build();
+
+//prod
+ResponseCookie cookie = ResponseCookie.from("token", "")
+        .httpOnly(true)
+        .secure(true)
+        .sameSite("None")
+        .path("/")
+        .maxAge(0)
+        .build();
 
     return ResponseEntity.ok()
             .header(HttpHeaders.SET_COOKIE, cookie.toString())
