@@ -2,6 +2,7 @@ package com.backend.studentmanagemntcoursesystem.service;
 
 
 
+import com.backend.studentmanagemntcoursesystem.repository.EnrollmentRepository;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,11 +24,13 @@ import com.backend.studentmanagemntcoursesystem.repository.CourseRepository;
 public class CourseService {
   
     
+private final EnrollmentRepository enrollmentRepository;
 CourseRepository courseRepository;
 
  
-public CourseService(CourseRepository courseRepository){
+public CourseService(CourseRepository courseRepository, EnrollmentRepository enrollmentRepository){
     this.courseRepository=courseRepository;
+    this.enrollmentRepository = enrollmentRepository;
 }
 
 
@@ -171,17 +174,22 @@ public CourseService(CourseRepository courseRepository){
 
 
 
-public String  deleteCourseService(Long id){
+public String deleteCourseService(Long id) {
 
-   Optional<Course> existcourse=courseRepository.findById(id);
+    Optional<Course> existCourse = courseRepository.findById(id);
 
-   if(existcourse.isEmpty()){
-      return  "course not found";
-   }
-  courseRepository.deleteById(id);
-   return "Course deleted successfully";
+    if (existCourse.isEmpty()) {
+        return "Course not found";
+    }
+
+    if (enrollmentRepository.existsByCourseId(id)) {
+        return "Cannot delete this course because students are enrolled in it.";
+    }
+
+    courseRepository.deleteById(id);
+
+    return "Course deleted successfully";
 }
-
 
 
 }

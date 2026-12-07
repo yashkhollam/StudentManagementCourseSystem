@@ -49,15 +49,19 @@ public class AdminCourseController {
     }
 
     // Delete Course
-    @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteCourse(@PathVariable Long id) {
+   @DeleteMapping("/{id}")
+public ResponseEntity<String> deleteCourse(@PathVariable Long id) {
 
-        String response = courseService.deleteCourseService(id);
+    String response = courseService.deleteCourseService(id);
 
-        if ("course not found".equalsIgnoreCase(response)) {
-            return ResponseEntity.notFound().build();
-        }
-
-        return ResponseEntity.ok(response);
+    if ("course not found".equalsIgnoreCase(response)) {
+        return ResponseEntity.notFound().build();
     }
+
+    if (response.startsWith("Cannot delete")) {
+        return ResponseEntity.status(409).body(response);
+    }
+
+    return ResponseEntity.ok(response);
+}
 }
