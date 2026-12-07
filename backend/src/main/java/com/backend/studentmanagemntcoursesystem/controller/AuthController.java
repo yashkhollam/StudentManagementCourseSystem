@@ -61,12 +61,12 @@ public ResponseEntity<userLoginRespDTO> userLogin(@Valid
 //             .sameSite("None")
 //             .build();
 
-ResponseCookie cookie = ResponseCookie.from("token", "")
+ResponseCookie cookie = ResponseCookie.from("token", result.getToken())
         .httpOnly(true)
         .secure(true)
         .sameSite("None")
         .path("/")
-        .maxAge(0)
+        .maxAge(60 * 60)
         .build();
 
     return ResponseEntity.ok()
