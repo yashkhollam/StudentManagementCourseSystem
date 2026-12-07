@@ -1,6 +1,6 @@
 import React from "react";
 import Navbar from "./components/navbar";
-import HomePage from "./components/homePage.jsx";
+import HomePage from "./page/homePage.jsx";
 import { RouterProvider, createBrowserRouter } from "react-router-dom";
 import Allcourses from "./page/allcourses.jsx";
 import Layout from "./components/layout";

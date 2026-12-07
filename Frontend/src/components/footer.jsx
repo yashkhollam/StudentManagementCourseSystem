@@ -1,14 +1,13 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+
+import { getAllCourses } from '../redux/features/courses/courseSlice.jsx';
 
 import '../css/Footer.css';
 
 import {
     FaGraduationCap,
-    FaFacebookF,
-    FaInstagram,
-    FaLinkedinIn,
-    FaTwitter,
     FaEnvelope,
     FaPhone,
     FaLocationDot
@@ -17,6 +16,30 @@ import {
 const Footer = () => {
 
     const navigate = useNavigate();
+    const dispatch = useDispatch();
+
+    const { courses } = useSelector((state) => state.courses);
+
+    useEffect(() => {
+        if (!courses || courses.length === 0) {
+            dispatch(getAllCourses());
+        }
+    }, [dispatch, courses]);
+
+    // Get unique categories from backend
+    const categories = [
+        ...new Set(
+            (Array.isArray(courses) ? courses : [])
+                .map((course) => course.category)
+                .filter(Boolean)
+        )
+    ];
+
+    const handleCategoryClick = (category) => {
+        navigate('/allcourses', {
+            state: { selectedCategory: category }
+        });
+    };
 
     return (
         <footer className="main_footer">
@@ -29,7 +52,10 @@ const Footer = () => {
 
                     <div className="col-lg-4 col-md-6">
 
-                        <div className="footer_logo" onClick={() => navigate('/')}>
+                        <div
+                            className="footer_logo"
+                            onClick={() => navigate('/')}
+                        >
                             <FaGraduationCap />
                             <span>EduLearn</span>
                         </div>
@@ -39,13 +65,6 @@ const Footer = () => {
                             expert instructors and practical learning
                             experiences to build a successful future.
                         </p>
-
-                        <div className="footer_social_links">
-                            <a href="#"><FaFacebookF /></a>
-                            <a href="#"><FaInstagram /></a>
-                            <a href="#"><FaLinkedinIn /></a>
-                            <a href="#"><FaTwitter /></a>
-                        </div>
 
                     </div>
 
@@ -58,7 +77,9 @@ const Footer = () => {
 
                         <ul className="footer_links">
 
-                            <li onClick={() => navigate('/')}>Home</li>
+                            <li onClick={() => navigate('/')}>
+                                Home
+                            </li>
 
                             <li onClick={() => navigate('/allcourses')}>
                                 All Courses
@@ -66,14 +87,6 @@ const Footer = () => {
 
                             <li onClick={() => navigate('/allcategory')}>
                                 All Categories
-                            </li>
-
-                            <li onClick={() => navigate('/howitworks')}>
-                                How It Works
-                            </li>
-
-                            <li onClick={() => navigate('/contact')}>
-                                Contact Us
                             </li>
 
                         </ul>
@@ -89,25 +102,26 @@ const Footer = () => {
 
                         <ul className="footer_links">
 
-                            <li onClick={() => navigate('/allcategory')}>
-                                Web Development
-                            </li>
+                            {categories.length > 0 ? (
 
-                            <li onClick={() => navigate('/allcategory')}>
-                                Programming
-                            </li>
+                                categories.slice(0, 5).map((category) => (
 
-                            <li onClick={() => navigate('/allcategory')}>
-                                Data Science
-                            </li>
+                                    <li
+                                        key={category}
+                                        onClick={() => handleCategoryClick(category)}
+                                    >
+                                        {category}
+                                    </li>
 
-                            <li onClick={() => navigate('/allcategory')}>
-                                UI/UX Design
-                            </li>
+                                ))
 
-                            <li onClick={() => navigate('/allcategory')}>
-                                Database
-                            </li>
+                            ) : (
+
+                                <li onClick={() => navigate('/allcategory')}>
+                                    Explore Categories
+                                </li>
+
+                            )}
 
                         </ul>
 
@@ -148,11 +162,6 @@ const Footer = () => {
                 <div className="footer_bottom">
 
                     <p>© 2026 EduLearn. All Rights Reserved.</p>
-
-                    <div className="footer_bottom_links">
-                        <a href="#">Privacy Policy</a>
-                        <a href="#">Terms & Conditions</a>
-                    </div>
 
                 </div>
 

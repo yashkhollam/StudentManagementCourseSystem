@@ -1,139 +1,165 @@
-import React, { useState } from "react";
-import { categories } from "../components/data/categoryicon";
+// ?variant="standard" id="73521" title="Updated AllCategories.jsx"}
+import React, { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { FaArrowRight, FaMagnifyingGlass } from "react-icons/fa6";
 import { useNavigate } from "react-router-dom";
+
+import { getAllCourses } from "../redux/features/courses/courseSlice.jsx";
 import '../css/Allcategory.css';
 
 const AllCategories = () => {
 
-  const [search, setSearch] = useState("");
+    const [search, setSearch] = useState("");
 
-  const navigate = useNavigate();
+    const navigate = useNavigate();
+    const dispatch = useDispatch();
 
-  const filteredCategories = categories.filter((category) =>
-    category.name.toLowerCase().includes(search.toLowerCase())
-  );
+    const { courses, loading, error } = useSelector(
+        (state) => state.courses
+    );
 
-  const handleCategoryClick = (name) => {
-    const slug = name.toLowerCase().replace(/\s+/g, "-").replace(/\//g, "-");
+    const courseList = Array.isArray(courses) ? courses : [];
 
-    navigate(`/categories/${slug}`);
-  };
+    useEffect(() => {
+        dispatch(getAllCourses());
+    }, [dispatch]);
 
-  return (
-    <section className="all-categories-section">
+    // Extract unique categories from backend courses
+    const categories = [
+        ...new Set(
+            courseList
+                .map((course) => course.category)
+                .filter(Boolean)
+        )
+    ];
 
-      <div className="container">
+    // Search categories
+    const filteredCategories = categories.filter((category) =>
+        category.toLowerCase().includes(search.toLowerCase())
+    );
 
-        {/* Heading */}
+    // Navigate with selected category
+    const handleCategoryClick = (name) => {
+        navigate('/allcourses', {
+            state: { selectedCategory: name }
+        });
+    };
 
-        <div className="all-categories-heading text-center">
+    return (
+        <section className="all-categories-section">
 
-          <span className="categories-tag">
-            Explore Learning
-          </span>
+            <div className="container">
 
-          <h2>
-            Explore All <span>Categories</span>
-          </h2>
+                {/* Heading */}
 
-          <p>
-            Discover courses across different technologies
-            and find the perfect learning path for you.
-          </p>
+                <div className="all-categories-heading text-center">
 
-        </div>
+                    <span className="categories-tag">
+                        Explore Learning
+                    </span>
 
-
-        {/* Search */}
-
-        <div className="category-search-box">
-
-          <FaMagnifyingGlass />
-
-          <input
-            type="text"
-            placeholder="Search categories..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-
-        </div>
-
-
-        {/* Category Count */}
-
-        <div className="category-result-info">
-          <h5>
-            All Categories ({filteredCategories.length})
-          </h5>
-        </div>
-
-
-        {/* Categories Grid */}
-
-        <div className="row g-4">
-
-          {filteredCategories.length > 0 ? (
-
-            filteredCategories.map((category) => {
-
-              const Icon = category.icon;
-
-              return (
-
-                <div
-                  className="col-12 col-sm-6 col-lg-4 col-xl-3"
-                  key={category.id}
-                >
-
-                  <div className="all-category-card">
-
-                    <div
-                      className="all-category-icon"
-                      style={{
-                        backgroundColor: category.bgColor,
-                        color: category.fontColor
-                      }}
-                    >
-                      <Icon />
-                    </div>
-
-                    <h5>{category.name}</h5>
+                    <h2>
+                        Explore All <span>Categories</span>
+                    </h2>
 
                     <p>
-                      {category.coursesCount} Courses Available
+                        Discover courses across different technologies
+                        and find the perfect learning path for you.
                     </p>
-
-                    <button
-                      onClick={() => handleCategoryClick(category.name)}
-                    >
-                      Explore Category <FaArrowRight />
-                    </button>
-
-                  </div>
 
                 </div>
 
-              );
 
-            })
+                {/* Search */}
 
-          ) : (
+                <div className="category-search-box">
 
-            <div className="col-12 text-center py-5">
-              <h5>No categories found!</h5>
-              <p>Try searching with a different keyword.</p>
+                    <FaMagnifyingGlass />
+
+                    <input
+                        type="text"
+                        placeholder="Search categories..."
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                    />
+
+                </div>
+
+
+                {/* Category Count */}
+
+                <div className="category-result-info">
+                    <h5>
+                        All Categories ({filteredCategories.length})
+                    </h5>
+                </div>
+
+
+                {/* Categories Grid */}
+
+                {loading && <p className="text-center">Loading categories...</p>}
+
+                {error && <p className="text-danger text-center">{error}</p>}
+
+                {!loading && !error && (
+
+                    <div className="row g-4">
+
+                        {filteredCategories.length > 0 ? (
+
+                            filteredCategories.map((category, index) => (
+
+                                <div
+                                    className="col-12 col-sm-6 col-lg-4 col-xl-3"
+                                    key={category}
+                                >
+
+                                    <div className="all-category-card">
+
+                                        <div
+                                            className={`all-category-icon category-color-${index % 4}`}
+                                        >
+                                            {category.charAt(0).toUpperCase()}
+                                        </div>
+
+                                        <h5>{category}</h5>
+
+                                        <p>
+                                            {courseList.filter(
+                                                (course) =>
+                                                    course.category?.toLowerCase() === category.toLowerCase()
+                                            ).length} Courses Available
+                                        </p>
+
+                                        <button
+                                            onClick={() => handleCategoryClick(category)}
+                                        >
+                                            Explore Category <FaArrowRight />
+                                        </button>
+
+                                    </div>
+
+                                </div>
+
+                            ))
+
+                        ) : (
+
+                            <div className="col-12 text-center py-5">
+                                <h5>No categories found!</h5>
+                                <p>Try searching with a different keyword.</p>
+                            </div>
+
+                        )}
+
+                    </div>
+
+                )}
+
             </div>
 
-          )}
-
-        </div>
-
-      </div>
-
-    </section>
-  );
+        </section>
+    );
 };
 
 export default AllCategories;

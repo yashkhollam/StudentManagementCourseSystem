@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import CourseCard from '../components/CourseCard.jsx';
 import { getAllCourses } from '../redux/features/courses/courseSlice.jsx';
@@ -9,16 +10,35 @@ import '../css/allcourses.css';
 const AllCourses = () => {
 
     const dispatch = useDispatch();
+    const location = useLocation();
+    const navigate = useNavigate();
 
-   const { courses, loading, error } = useSelector(
-    (state) => state.courses
-);
+    const { courses, loading, error } = useSelector(
+        (state) => state.courses
+    );
 
-const courseList = Array.isArray(courses) ? courses : [];
+    const courseList = Array.isArray(courses) ? courses : [];
+
+    // Get selected category from homepage
+    const selectedCategory = location.state?.selectedCategory || "";
 
     useEffect(() => {
         dispatch(getAllCourses());
     }, [dispatch]);
+
+    // Filter courses by selected category
+    const filteredCourses = selectedCategory
+        ? courseList.filter(
+            (course) =>
+                course.category?.toLowerCase() ===
+                selectedCategory.toLowerCase()
+        )
+        : courseList;
+
+    // Clear category filter
+    const handleClearFilter = () => {
+        navigate('/allcourses', { replace: true });
+    };
 
     return (
 
@@ -36,8 +56,28 @@ const courseList = Array.isArray(courses) ? courses : [];
                 </p>
 
                 <span className="total_courses">
-                    {courseList.length} Courses Available
+                    {filteredCourses.length} Courses Available
                 </span>
+
+                {/* Selected Category */}
+                {selectedCategory && (
+
+                    <div className="selected-category-filter">
+
+                        <span>
+                            Category: <strong>{selectedCategory}</strong>
+                        </span>
+
+                        <button
+                            onClick={handleClearFilter}
+                            className="btn btn-sm btn-outline-primary ms-2"
+                        >
+                            Clear Filter ✕
+                        </button>
+
+                    </div>
+
+                )}
 
             </div>
 
@@ -49,9 +89,9 @@ const courseList = Array.isArray(courses) ? courses : [];
 
                 <div className="all_courses_container">
 
-                    {courseList.length > 0 ? (
+                    {filteredCourses.length > 0 ? (
 
-                       courseList.map((course) => (
+                        filteredCourses.map((course) => (
 
                             <CourseCard
                                 key={course.id}
@@ -62,7 +102,12 @@ const courseList = Array.isArray(courses) ? courses : [];
 
                     ) : (
 
-                        <p>No courses available.</p>
+                        <p>
+                            No courses available
+                            {selectedCategory
+                                ? ` in ${selectedCategory} category.`
+                                : "."}
+                        </p>
 
                     )}
 
